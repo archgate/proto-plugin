@@ -24,7 +24,7 @@ jobs:
       - uses: moonrepo/build-wasm-plugin@c446bcf166358a243559500352935eefbd58dd79 # v0
         id: build
 
-      - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           files: |
             builds/*.wasm
