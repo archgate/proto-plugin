@@ -1,6 +1,6 @@
 [package]
 name = "archgate_tool"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 license = "MIT"
 publish = false
@@ -10,7 +10,7 @@ crate-type = ["cdylib", "lib"]
 
 [dependencies]
 extism-pdk = "1.4"
-proto_pdk = "0.36"
+proto_pdk = "0.38"
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
