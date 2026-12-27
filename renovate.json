@@ -2,13 +2,5 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>archgate/renovate-config"
-  ],
-  "packageRules": [
-    {
-      "description": "proto_pdk 0.37+ imports the load_tool_versions host function, which only exists in proto 0.64+. Plugins built with it fail to load on older hosts, breaking the 0.60.0 floor declared by minimum_proto_version. Remove this together with raising that floor.",
-      "matchManagers": ["cargo"],
-      "matchPackageNames": ["proto_pdk"],
-      "allowedVersions": "<0.37"
-    }
   ]
 }

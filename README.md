@@ -4,19 +4,21 @@ A [proto](https://moonrepo.dev/proto) WASM plugin for installing and managing th
 
 ## Requirements
 
-proto 0.60.0 or newer.
+proto 0.64.0 or newer for the current plugin.
 
-proto 0.60 reworked the WASM plugin API, and a single plugin binary cannot
-satisfy both the old and new shapes. Pick the locator that matches the proto you
-run:
+proto changed its WASM plugin API in 0.60 and again in 0.64, and a single plugin
+binary cannot satisfy every version. Older proto releases stay on the last plugin
+that supports them and receive no further updates. Pick the locator that matches
+the proto you run:
 
 | proto version    | Plugin locator                          |
 | ---------------- | --------------------------------------- |
-| 0.60.0 and newer | `github://archgate/proto-plugin`        |
+| 0.64.0 and newer | `github://archgate/proto-plugin`        |
+| 0.60.0 – 0.63.x  | `github://archgate/proto-plugin@v0.3.0` |
 | 0.46.0 – 0.59.x  | `github://archgate/proto-plugin@v0.1.0` |
 
 Mismatched pairs fail at install time. See [Troubleshooting](#troubleshooting)
-for the two errors this produces and how to resolve each.
+for the errors this produces and how to resolve each.
 
 ## Installation
 
@@ -66,7 +68,8 @@ why the message says nothing about versions.
 
 Resolve it in one of two directions.
 
-**Upgrade the plugin** (preferred). Plugin v0.2.0 and newer target the 0.60 API.
+**Upgrade the plugin** (preferred). Plugin v0.2.0 and newer target the 0.60 API,
+and v0.4.0 and newer require proto 0.64.
 An unpinned locator picks the new release up on the next install with no cache
 clearing — proto queries the releases API each run, and the cached plugin file is
 keyed by its download URL, so a new release resolves to a path that isn't cached
@@ -76,7 +79,8 @@ yet:
 proto install archgate
 ```
 
-If the locator is pinned to `@v0.1.0`, drop the pin or move it to `@v0.2.0`.
+If the locator is pinned to `@v0.1.0`, drop the pin, or move it to
+`@v0.3.0` on proto 0.60 – 0.63.
 
 **Or hold proto below 0.60**, if something else in your setup needs the old API.
 Pin *both* halves — pinning only the plugin leaves proto free to drift back to
@@ -97,13 +101,32 @@ wherever CI provisions proto:
 curl -fsSL https://moonrepo.dev/install/proto.sh | bash -s -- 0.59.0 --yes
 ```
 
+### `unknown import` when loading the plugin
+
+```
+Error: plugin::wasm::failed_container
+
+  × Failed to load and create archgate plugin: unknown import: `extism:host/
+  │ user::load_tool_versions` has not been defined
+```
+
+proto is between 0.60 and 0.63 and the plugin is v0.4.0 or newer. The plugin uses
+a host function that proto added in 0.64, so it fails before proto can compare
+versions. Either run `proto upgrade`, or pin the locator to the last plugin that
+supports those releases:
+
+```toml
+[plugins]
+archgate = "github://archgate/proto-plugin@v0.3.0"
+```
+
 ### `requires a minimum proto version`
 
 ```
 Error: proto::tool::minimum_version_requirement
 
   × Unable to use the Archgate plugin with identifier archgate, as it requires
-  │ a minimum proto version of 0.60.0, but found 0.56.4 instead.
+  │ a minimum proto version of 0.64.0, but found 0.56.4 instead.
 ```
 
 The mirror image of the previous error: proto is older than the plugin. Either
@@ -113,7 +136,7 @@ upgrade proto, which is the direction that keeps you on current releases:
 proto upgrade
 ```
 
-Or pin the locator to `@v0.1.0` as shown in the table under
+Or pin the locator to the version shown for your proto in the table under
 [Requirements](#requirements).
 
 ### `no applicable asset found for release ...`
