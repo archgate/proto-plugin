@@ -19,6 +19,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # proto and moon still ask ghcr.io/moonrepo for their own plugins, which refuses
+  # everyone since the project became Titon (https://moonrepo.dev/blog/titon).
+  PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
+  MOON_BUILTIN_REGISTRY_NAMESPACE: titon
   # Suppress archgate CLI telemetry in CI so in-development cli_version values
   # don't pollute PostHog product-usage metrics.
   ARCHGATE_TELEMETRY: "0"
@@ -61,7 +65,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: moonrepo/build-wasm-plugin@c446bcf166358a243559500352935eefbd58dd79 # v0
+      - uses: titon/build-wasm-plugin@c446bcf166358a243559500352935eefbd58dd79 # v0
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -98,7 +102,7 @@ jobs:
           name: plugin
           path: plugin
 
-      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0
+      - uses: titon/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0
         with:
           proto-version: ${{ matrix.proto }}
           # A warm ~/.proto would let a cached plugin or tool mask a real break.
