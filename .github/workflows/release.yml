@@ -9,6 +9,10 @@ permissions:
   contents: write
 
 env:
+  # proto and moon still ask ghcr.io/moonrepo for their own plugins, which refuses
+  # everyone since the project became Titon (https://moonrepo.dev/blog/titon).
+  PROTO_BUILTIN_REGISTRY_NAMESPACE: titon
+  MOON_BUILTIN_REGISTRY_NAMESPACE: titon
   # Suppress archgate CLI telemetry in CI so in-development cli_version values
   # don't pollute PostHog product-usage metrics. Harmless for workflows that
   # don't run the CLI.
@@ -21,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: moonrepo/build-wasm-plugin@c446bcf166358a243559500352935eefbd58dd79 # v0
+      - uses: titon/build-wasm-plugin@c446bcf166358a243559500352935eefbd58dd79 # v0
         id: build
 
       - uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3
